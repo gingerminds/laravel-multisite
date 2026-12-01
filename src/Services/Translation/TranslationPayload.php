@@ -40,9 +40,9 @@ final class TranslationPayload
     {
         return match (true) {
             $value instanceof UploadedFile => false,
-            is_array($value) => self::isBlank($value),
-            is_string($value) => self::isBlankString($value),
-            default => $value === null || $value === false,
+            is_array($value)               => self::isBlank($value),
+            is_string($value)              => self::isBlankString($value),
+            default                        => $value === null || $value === false,
         };
     }
 
