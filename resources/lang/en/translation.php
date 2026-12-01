@@ -30,5 +30,6 @@ return [
         'refresh_action' => 'Refresh translations',
         'refresh_dispatched' => 'The translations refresh has been dispatched in the background.',
         'site_required' => 'Please select a site.',
+        'at_least_one_required' => 'At least one language must be filled in.',
     ],
 ];
