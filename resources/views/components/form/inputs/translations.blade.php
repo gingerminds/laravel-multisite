@@ -35,7 +35,7 @@
                 @include($fieldsView, array_merge($extra, [
                     'language' => $language,
                     'translation' => $translation,
-                    'required' => $language->id === $defaultLanguage?->id
+                    'required' => false,
                 ]))
             @endif
 

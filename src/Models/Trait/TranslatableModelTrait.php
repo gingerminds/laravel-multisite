@@ -7,6 +7,8 @@ namespace Gingerminds\LaravelMultisite\Models\Trait;
 use Gingerminds\LaravelCore\Models\EagerLoadableModelInterface;
 use Gingerminds\LaravelMultisite\Models\Language\Language;
 use Gingerminds\LaravelMultisite\Services\Context\LanguageContext;
+use Gingerminds\LaravelMultisite\Services\Context\SiteContext;
+use Gingerminds\LaravelMultisite\Services\Translation\TranslationPayload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -234,9 +236,62 @@ trait TranslatableModelTrait
         return static::class . 'Translation';
     }
 
+    /**
+     * BO display: current language, then the site's default, then the other
+     * site languages in order. Picks among the already-loaded translations.
+     */
+    public function displayTranslation(): ?Model
+    {
+        /** @var Collection<int, Model> $translations */
+        $translations = $this->getRelationValue('translations') ?? collect();
+
+        if ($translations->isEmpty()) {
+            return null;
+        }
+
+        $byLanguage = $translations->keyBy('language_id');
+
+        foreach ($this->displayLanguageIds() as $languageId) {
+            if ($byLanguage->has($languageId)) {
+                return $byLanguage->get($languageId);
+            }
+        }
+
+        return $translations->sortBy('language_id')->first();
+    }
+
+    /**
+     * @return array<int>
+     */
+    private function displayLanguageIds(): array
+    {
+        if (!app()->bound(LanguageContext::class)) {
+            return [];
+        }
+
+        $context = app(LanguageContext::class);
+        $site    = app(SiteContext::class)->site();
+
+        return array_values(array_unique(array_filter([
+            $context->current()?->id,
+            $context->fallback()?->id,
+            ...($site?->languages->pluck('id')->all() ?? []),
+        ])));
+    }
+
+    /**
+     * A blank language is not persisted and its existing row is removed;
+     * languages absent from the payload are left untouched.
+     */
     public function syncTranslations(array $translations): void
     {
         foreach ($translations as $languageId => $fields) {
+            if (TranslationPayload::isBlank($fields)) {
+                $this->translations()->where('language_id', $languageId)->get()->each->delete();
+
+                continue;
+            }
+
             $this->translations()->updateOrCreate(
                 ['language_id' => $languageId],
                 $fields

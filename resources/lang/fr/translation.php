@@ -30,5 +30,6 @@ return [
         'refresh_action' => 'Rafraîchir les traductions',
         'refresh_dispatched' => 'La mise à jour des traductions a été lancée en arrière-plan.',
         'site_required' => 'Merci de sélectionner un site.',
+        'at_least_one_required' => 'Au moins une langue doit être renseignée.',
     ],
 ];
