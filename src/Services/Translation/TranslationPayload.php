@@ -38,21 +38,19 @@ final class TranslationPayload
 
     private static function isBlankValue(mixed $value): bool
     {
-        if ($value instanceof UploadedFile) {
-            return false;
-        }
+        return match (true) {
+            $value instanceof UploadedFile => false,
+            is_array($value) => self::isBlank($value),
+            is_string($value) => self::isBlankString($value),
+            default => $value === null || $value === false,
+        };
+    }
 
-        if (is_array($value)) {
-            return self::isBlank($value);
-        }
+    private static function isBlankString(string $value): bool
+    {
+        // Emptied WYSIWYG fields submit markup such as `<p></p>`.
+        $text = trim(html_entity_decode(strip_tags($value, '<img><iframe><video>')), " \t\n\r\0\x0B\u{A0}");
 
-        if (is_string($value)) {
-            // Emptied WYSIWYG fields submit markup such as `<p></p>`.
-            $text = trim(html_entity_decode(strip_tags($value, '<img><iframe><video>')), " \t\n\r\0\x0B\u{A0}");
-
-            return in_array($text, ['', '[]', '{}', 'null'], true);
-        }
-
-        return $value === null || $value === false;
+        return in_array($text, ['', '[]', '{}', 'null'], true);
     }
 }
