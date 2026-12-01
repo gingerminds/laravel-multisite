@@ -7,6 +7,7 @@ namespace Gingerminds\LaravelMultisite\Http\Requests;
 use Gingerminds\LaravelCore\Http\Requests\FormRequestInterface;
 use Gingerminds\LaravelMultisite\Http\Requests\Concerns\BuildsTranslationAttributesTrait;
 use Gingerminds\LaravelMultisite\Http\Requests\Concerns\HandlesSlugUniquenessTrait;
+use Gingerminds\LaravelMultisite\Http\Requests\Concerns\ValidatesTranslationsPresenceTrait;
 use Gingerminds\LaravelMultisite\Services\Context\SiteContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,6 +17,7 @@ abstract class AbstractTranslatableResourceRequest extends FormRequest implement
 {
     use BuildsTranslationAttributesTrait;
     use HandlesSlugUniquenessTrait;
+    use ValidatesTranslationsPresenceTrait;
 
     /**
      * @return array<string, string>
@@ -60,9 +62,7 @@ abstract class AbstractTranslatableResourceRequest extends FormRequest implement
      */
     protected function requiredOrNullableRule(int|string $langId, string $field): array
     {
-        $isDefaultLanguage = (string) $langId === (string) $this->defaultLanguageId();
-
-        if ($isDefaultLanguage && !in_array($field, $this->optionalTextFields(), true)) {
+        if ($this->isTranslationFilled($langId) && !in_array($field, $this->optionalTextFields(), true)) {
             return ['required', 'string'];
         }
 
