@@ -4,6 +4,11 @@ includes:
 
 parameters:
     ignoreErrors:
+        # Seeder::$command is ?Command on Laravel 13 but Command on Laravel 12:
+        # the nullsafe call is required on 13 and reported as useless on 12.
+        - identifier: nullsafe.neverNull
+          path: src/Database/Seeders/PermissionSeeder.php
+          reportUnmatched: false
         - identifier: trait.unused
     paths:
         - src/
